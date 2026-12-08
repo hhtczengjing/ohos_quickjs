@@ -74,7 +74,12 @@ static int64_t NValueToHandle(napi_env env, napi_value value) {
     return (int64_t)result;
 }
 
-// Helper: convert NAPI value to QuickJS JSValue
+// Helper: read string arg (may be undefined/null)
+static std::string NValueToString(napi_env env, napi_value value);
+
+// Helper: convert NAPI value to QuickJS JSValue.
+// A bigint argument is a registered JSValue handle: look it up and dup the
+// value because JS_SetPropertyStr/JS_SetPropertyUint32 consume the reference.
 static JSValue NAPIValueToJSValue(napi_env env, napi_value value, JSContext* ctx) {
     napi_valuetype type;
     napi_typeof(env, value, &type);
@@ -84,20 +89,19 @@ static JSValue NAPIValueToJSValue(napi_env env, napi_value value, JSContext* ctx
         napi_get_value_double(env, value, &num);
         return JS_NewFloat64(ctx, num);
     } else if (type == napi_string) {
-        size_t len;
-        napi_get_value_string_utf8(env, value, nullptr, 0, &len);
-        std::string str(len, '\0');
-        napi_get_value_string_utf8(env, value, &str[0], len + 1, nullptr);
-        return JS_NewString(ctx, str.c_str());
+        std::string str = NValueToString(env, value);
+        return JS_NewStringLen(ctx, str.data(), str.size());
     } else if (type == napi_boolean) {
         bool b;
         napi_get_value_bool(env, value, &b);
         return JS_NewBool(ctx, b);
     } else if (type == napi_bigint) {
-        uint64_t v;
-        bool lossless;
-        napi_get_value_bigint_uint64(env, value, &v, &lossless);
-        return JS_NewInt64(ctx, (int64_t)v);
+        int64_t handle = NValueToHandle(env, value);
+        ValueEntry entry = HandleToValue(handle);
+        if (entry.context == ctx) {
+            return JS_DupValue(ctx, entry.value);
+        }
+        return JS_NewInt64(ctx, handle);
     } else if (type == napi_null) {
         return JS_NULL;
     } else {
@@ -119,10 +123,14 @@ static std::string NValueToString(napi_env env, napi_value value) {
     if (type == napi_undefined || type == napi_null) {
         return "";
     }
-    size_t size;
+    size_t size = 0;
     napi_get_value_string_utf8(env, value, nullptr, 0, &size);
-    std::string result(size, '\0');
-    napi_get_value_string_utf8(env, value, &result[0], size + 1, nullptr);
+    // NUL bytes inside the string must be preserved, so keep the explicit
+    // length returned by N-API instead of relying on a terminating '\0'.
+    std::string result(size + 1, '\0');
+    size_t copied = 0;
+    napi_get_value_string_utf8(env, value, &result[0], result.size(), &copied);
+    result.resize(copied);
     return result;
 }
 
@@ -255,7 +263,7 @@ static napi_value CreateString(napi_env env, napi_callback_info info) {
     if (!ctx) return NAPIUndefined(env);
 
     std::string str = NValueToString(env, args[1]);
-    return JSValueToHandle(env, JS_NewString(ctx, str.c_str()), ctx);
+    return JSValueToHandle(env, JS_NewStringLen(ctx, str.data(), str.size()), ctx);
 }
 
 static napi_value CreateObject(napi_env env, napi_callback_info info) {
@@ -304,9 +312,10 @@ static napi_value CreateError(napi_env env, napi_callback_info info) {
     std::string code = NValueToString(env, args[1]);
     std::string message = NValueToString(env, args[2]);
 
+    std::string name = code.empty() ? "Error" : code;
     JSValue error = JS_NewError(ctx);
-    JS_SetPropertyStr(ctx, error, "message", JS_NewString(ctx, message.c_str()));
-    JS_SetPropertyStr(ctx, error, "name", JS_NewString(ctx, code.empty() ? "Error" : code.c_str()));
+    JS_SetPropertyStr(ctx, error, "message", JS_NewStringLen(ctx, message.data(), message.size()));
+    JS_SetPropertyStr(ctx, error, "name", JS_NewStringLen(ctx, name.data(), name.size()));
     return JSValueToHandle(env, error, ctx);
 }
 
@@ -551,10 +560,13 @@ static napi_value ToStringValue(napi_env env, napi_callback_info info) {
         return result;
     }
 
-    const char* str = JS_ToCString(entry.context, entry.value);
+    size_t len = 0;
+    const char* str = JS_ToCStringLen(entry.context, &len, entry.value);
     napi_value result;
     if (str) {
-        napi_create_string_utf8(env, str, strlen(str), &result);
+        // Pass the explicit length so embedded NUL bytes survive the trip
+        // back to ArkTS.
+        napi_create_string_utf8(env, str, len, &result);
         JS_FreeCString(entry.context, str);
     } else {
         napi_create_string_utf8(env, "", 0, &result);
