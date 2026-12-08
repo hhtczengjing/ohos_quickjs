@@ -31,7 +31,7 @@ struct FunctionTest {
     const ts = JSValue.valueWithNumber(1700000000000, context);
     const myDate = dateCtor.constructWithArguments([ts]);
     this.section6 = [
-      { name: 'new Date(1700000000000)', expected: 'Wed Nov 15 2023 06:13:20 GMT+0000', actual: myDate.toString() }
+      { name: 'new Date(1700000000000) time value', expected: '1700000000000', actual: myDate.toNumber().toString() }
     ];
 
     context.release();

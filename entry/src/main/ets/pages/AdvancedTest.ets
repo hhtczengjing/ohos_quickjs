@@ -40,15 +40,26 @@ struct AdvancedTest {
       { name: 'globalY', expected: 'demo', actual: gy.toString().replace(/['"]/g, '') }
     ];
 
-    // Error handling
+    // Error handling: evaluateScript returns an exception marker, while
+    // context.exception returns the actual thrown Error object.
     const badEval = context.evaluateScript('throw new Error("test error")');
+    const thrownError = context.exception;
     const err = context.evaluateScript('new Error("custom error")');
     const errMsg = err.getProperty('message');
     const errName = err.getProperty('name');
     this.section9 = [
       { name: 'throw result isException', expected: 'true', actual: badEval.isException.toString() },
-      { name: 'throw result isError', expected: 'true', actual: badEval.isError.toString() },
-      { name: 'throw error message', expected: 'test error', actual: badEval.errorMessage },
+      { name: 'throw result isError', expected: 'false', actual: badEval.isError.toString() },
+      {
+        name: 'pending thrown error isError',
+        expected: 'true',
+        actual: thrownError ? thrownError.isError.toString() : 'false'
+      },
+      {
+        name: 'thrown error message',
+        expected: 'test error',
+        actual: thrownError ? thrownError.errorMessage : 'null'
+      },
       { name: 'new Error isError', expected: 'true', actual: err.isError.toString() },
       { name: 'new Error.name', expected: 'Error', actual: errName.toString() },
       { name: 'new Error.message', expected: 'custom error', actual: errMsg.toString() }
