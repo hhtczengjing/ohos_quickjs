@@ -188,8 +188,9 @@ export class JSValue {
       const name = qjs.toStringValue(nameHandle);
       qjs.release(nameHandle);
       const valHandle = qjs.getProperty(this.ctxHandle.engineHandle, this.handle, name);
+      // The returned JSValue owns valHandle; releasing it here would leave
+      // the dictionary entry with a dangling handle.
       result[name] = new JSValue(this.ctxHandle, valHandle);
-      qjs.release(valHandle);
     }
     qjs.release(namesHandle);
     return result;
@@ -248,13 +249,20 @@ export class JSValue {
 
   // ==================== Function Call ====================
 
-  callWithArguments(args: JSValue[]): JSValue {
+  private callWithThis(thisValue: JSValue, args: JSValue[]): JSValue {
     const argHandles = args.map((a) => a.handle);
-    // Use global object as this
-    const globalHandle = qjs.getGlobal(this.ctxHandle.engineHandle);
-    const resultHandle = qjs.callFunction(this.ctxHandle.engineHandle, globalHandle, this.handle, argHandles);
-    qjs.release(globalHandle);
+    const resultHandle = qjs.callFunction(
+      this.ctxHandle.engineHandle, thisValue.handle, this.handle, argHandles);
     return new JSValue(this.ctxHandle, resultHandle);
+  }
+
+  callWithArguments(args: JSValue[]): JSValue {
+    // Keep the historical behavior for plain function calls: global object
+    // is used as the receiver.
+    const globalObject = this.ctxHandle.globalObject;
+    const result = this.callWithThis(globalObject, args);
+    globalObject.release();
+    return result;
   }
 
   constructWithArguments(args: JSValue[]): JSValue {
@@ -265,7 +273,10 @@ export class JSValue {
 
   invokeMethod(methodName: string, args: JSValue[]): JSValue {
     const method = this.getProperty(methodName);
-    return method.callWithArguments(args);
+    // The method must be called with the original object as `this`.
+    const result = method.callWithThis(this, args);
+    method.release();
+    return result;
   }
 
   // ==================== Error Details ====================

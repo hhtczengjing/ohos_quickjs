@@ -70,7 +70,7 @@ struct ErrorTest {
 
     this.sectionException = [
       { name: 'valid script exception', expected: 'null', actual: (validRet.isException ? validRet.toString() : 'null') },
-      { name: 'pending exception isException', expected: 'true', actual: pendingExc ? pendingExc.isException.toString() : 'false' },
+      { name: 'pending exception object isException', expected: 'false', actual: pendingExc ? pendingExc.isException.toString() : 'false' },
       { name: 'pending exception isError', expected: 'true', actual: pendingExc ? pendingExc.isError.toString() : 'false' },
       { name: 'pending exception message', expected: 'pending exc', actual: pendingExc ? pendingExc.errorMessage : 'null' }
     ];

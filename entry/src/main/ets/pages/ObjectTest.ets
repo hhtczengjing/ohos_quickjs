@@ -28,9 +28,9 @@ struct ObjectTest {
 
     // Property names iteration - load from script file
     const namesScript = loadScriptFromRawFile(abilityCtx, 'scripts/property_names.js');
-    const names = context.evaluateScript(namesScript);
-    const dict = names.toDictionary();
-    const propNames = dict ? Object.keys(dict) : [];
+    context.evaluateScript(namesScript);
+    const namesObj = context.getGlobalProperty('obj');
+    const propNames = namesObj.getPropertyNames();
     this.section10 = [
       { name: 'propertyNames', expected: 'a, c, d', actual: propNames.join(', ') }
     ];

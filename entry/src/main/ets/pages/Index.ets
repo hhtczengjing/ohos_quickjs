@@ -15,7 +15,8 @@ struct Index {
     { title: 'Array Test', page: 'pages/ArrayTest' },
     { title: 'Function Test', page: 'pages/FunctionTest' },
     { title: 'Advanced Test', page: 'pages/AdvancedTest' },
-    { title: 'Error / Exception Test', page: 'pages/ErrorTest' }
+    { title: 'Error / Exception Test', page: 'pages/ErrorTest' },
+    { title: 'Issue Regression Test', page: 'pages/IssueRegressionTest' }
   ];
 
   build() {
