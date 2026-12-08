@@ -5,13 +5,13 @@
         "name": "default",
         "type": "HarmonyOS",
         "material": {
-          "certpath": "/Users/01380536/.ohos/config/default_ohos_quickjs_sMDjvjA_mYQ4exSG_gnGDmNl1hf7Ietz2gdfMB6sJNM=.cer",
+          "certpath": "/Users/zengjing/.ohos/config/default_ohos_quickjs_33ZobfKUbdJVqcnGrSQbXGRN7JjfaMkGCPF2_frFJoM=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001B7A684D92763B90613F4BF03B1D941D2D52FE66617564D479C981801774DF01B3180ED61AD2A52B",
-          "profile": "/Users/01380536/.ohos/config/default_ohos_quickjs_sMDjvjA_mYQ4exSG_gnGDmNl1hf7Ietz2gdfMB6sJNM=.p7b",
+          "keyPassword": "0000001B8F6CB5D5ADE6F3CCE51524C9ECC2AB56E90ACA193A9826DA82ED325D4CCF8B03442F649B555636",
+          "profile": "/Users/zengjing/.ohos/config/default_ohos_quickjs_33ZobfKUbdJVqcnGrSQbXGRN7JjfaMkGCPF2_frFJoM=.p7b",
           "signAlg": "SHA256withECDSA",
-          "storeFile": "/Users/01380536/.ohos/config/default_ohos_quickjs_sMDjvjA_mYQ4exSG_gnGDmNl1hf7Ietz2gdfMB6sJNM=.p12",
-          "storePassword": "0000001BC1DEA4776C51D78E40C293E25E52E5624B90CFC6002DEF55019712C040D18E3897241BA2437A67"
+          "storeFile": "/Users/zengjing/.ohos/config/default_ohos_quickjs_33ZobfKUbdJVqcnGrSQbXGRN7JjfaMkGCPF2_frFJoM=.p12",
+          "storePassword": "0000001B74A56B976559014E6224D3CFA41CE20195EC29EE0B43545B804C37F720EC05C1AF81CF761D4A37"
         }
       }
     ],
