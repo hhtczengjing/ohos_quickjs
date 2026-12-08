@@ -7,6 +7,7 @@
     "pages/ArrayTest",
     "pages/FunctionTest",
     "pages/AdvancedTest",
-    "pages/ErrorTest"
+    "pages/ErrorTest",
+    "pages/IssueRegressionTest"
   ]
 }
